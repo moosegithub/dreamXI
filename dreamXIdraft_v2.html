@@ -1,0 +1,266 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Dream XI Draft</title>
+<meta name="claude:search" content="A soccer draft game. Pick an all-time XI in a 4-3-3 against a computer rival, then watch a simulated match. Similar to fantasy draft games.">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:dark}
+*{box-sizing:inherit}body{margin:0;min-height:100vh;background:#07090d linear-gradient(160deg,#0d121b 0%,#07090d 55%,#000 100%) fixed;color:#f2f7ee;font-family:system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:16px;text-align:center}
+.pitch{background:repeating-linear-gradient(#1f6b3a 0 50px,#237642 50px 100px);border:2px solid #cfe8d0;border-radius:12px;padding:30px 6px;min-height:620px;display:flex;flex-direction:column;justify-content:space-around}
+.row{display:flex;justify-content:space-around;margin:12px 0}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;background:linear-gradient(#fff,#c9d9ee);color:#10231a;padding:10px}
+.slot{width:23%;min-height:80px;font-size:13px;padding:4px}.on{outline:4px solid #ffd34d}
+.picks{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
+.pick{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;padding:12px 3px 26px;font-size:clamp(10px,2.6vw,14px);font-weight:700;overflow-wrap:anywhere;clip-path:polygon(0 0,100% 0,100% 85%,50% 100%,0 85%);transition:transform .15s,filter .15s}
+.pick b{font-size:clamp(20px,6vw,32px)}.pick:hover,.pick:focus-visible{transform:translateY(-8px) scale(1.05);filter:brightness(1.2)}
+.gold{background:linear-gradient(160deg,#fff3a0,#f5b700)}.silver{background:linear-gradient(160deg,#fff,#9fb4c7)}.bronze{background:linear-gradient(160deg,#f3c49a,#b56a34)}
+.big{background:linear-gradient(#ffe77a,#ffab1f);font-weight:700;width:100%;margin-top:10px}
+li{list-style:none;margin:6px 0}ul{padding:0}
+.pitch{padding:20px 6px}.row{align-items:center}
+button{border-radius:999px;background:linear-gradient(135deg,#00f5d4,#00bbf9 50%,#9b5de5);font-weight:700;box-shadow:0 3px 8px #0006}
+.slot{width:min(23%,104px);min-height:0;aspect-ratio:1;border-radius:50%;background:linear-gradient(135deg,#fff23d,#ff8c00 55%,#ff2e93);font-size:clamp(10px,2.6vw,13px);overflow-wrap:anywhere;line-height:1.15}
+.slot.sub{background:linear-gradient(135deg,#7dff6b,#00d4ff)}
+.pick{aspect-ratio:1;border-radius:50%;clip-path:none;justify-content:center;gap:2px;padding:3px;line-height:1.1}
+.gold{background:linear-gradient(135deg,#fff76b,#ffb300,#ff6a00)}.silver{background:linear-gradient(135deg,#8ff6ff,#3da9ff,#b388ff)}.bronze{background:linear-gradient(135deg,#ffc08a,#ff6f61,#e0479e)}
+.big{background:linear-gradient(90deg,#ff2e93,#ff8c00,#fff23d)}
+.pick b{font-size:clamp(16px,4.5vw,30px)}.pick span{font-size:clamp(9px,2.4vw,13px)}
+
+/* v3: pitch markings, rarity on field, smaller picks, bench */
+.picks{max-width:580px;margin:10px auto}
+.pitch{position:relative;overflow:hidden;height:700px;min-height:0;padding:20px 6px}
+.row{position:relative;z-index:1}
+.lines{position:absolute;inset:0;pointer-events:none;z-index:0;--l:2px solid #ffffff8c}
+.lines>*{position:absolute;box-sizing:border-box}
+.lines .half{left:0;right:0;top:50%;border-top:var(--l);margin-top:-1px}
+.lines .cc{left:50%;top:50%;width:130px;height:130px;margin:-65px 0 0 -65px;border:var(--l);border-radius:50%}
+.lines .dot{left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#ffffff8c}
+.lines .dot.c{top:50%;margin-top:-4px}
+.lines .box{left:50%;width:62%;height:150px;margin-left:-31%;border:var(--l)}
+.lines .six{left:50%;width:30%;height:60px;margin-left:-15%;border:var(--l)}
+.lines .arc{left:50%;width:130px;height:130px;margin-left:-65px;border:var(--l);border-radius:50%}
+.lines .corner{width:28px;height:28px;border:var(--l);border-radius:50%}
+.lines .b{bottom:0}.lines .t{top:0}
+.lines .box.b,.lines .six.b{border-bottom:0}.lines .box.t,.lines .six.t{border-top:0}
+.lines .dot.b{bottom:105px;top:auto}.lines .dot.t{top:105px}
+.lines .arc.b{bottom:40px;clip-path:inset(0 0 110px 0)}
+.lines .arc.t{top:40px;clip-path:inset(110px 0 0 0)}
+.lines .corner.tl{top:-14px;left:-14px}.lines .corner.tr{top:-14px;right:-14px}
+.lines .corner.bl{bottom:-14px;left:-14px}.lines .corner.br{bottom:-14px;right:-14px}
+.slot.gold{background:linear-gradient(135deg,#fff76b,#ffb300,#ff6a00)}
+.slot.silver{background:linear-gradient(135deg,#8ff6ff,#3da9ff,#b388ff)}
+.slot.bronze{background:linear-gradient(135deg,#ffc08a,#ff6f61,#e0479e)}
+.slot:not(.gold):not(.silver):not(.bronze){background:#0a1018c8;color:#fff;border:2px dashed #ffffffa6;box-shadow:none}
+.bench{margin:14px 0 4px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;opacity:.9}
+.bench .slot{width:104px}
+
+/* v4: reveal, placement pop, live match */
+.pick{position:relative;animation:dealIn .6s cubic-bezier(.2,1.1,.3,1) var(--d,0ms) backwards}
+.pick::after{content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none;background:linear-gradient(110deg,transparent 38%,#ffffffc0 50%,transparent 62%) 160% 0/250% 100% no-repeat;animation:shine .7s ease-out calc(var(--d,0ms) + 500ms) both}
+.pick.gold{animation:dealIn .6s cubic-bezier(.2,1.1,.3,1) var(--d,0ms) backwards,rare 1s ease-out calc(var(--d,0ms) + 550ms) backwards}
+@keyframes dealIn{0%{opacity:0;transform:translateY(-120px) rotate(-200deg) scale(.4)}70%{opacity:1;transform:translateY(8px) rotate(8deg) scale(1.05)}100%{opacity:1;transform:none}}
+@keyframes shine{to{background-position:-60% 0}}
+@keyframes rare{0%{box-shadow:0 0 0 0 #ffe77acc,0 0 0 0 #ffb30088}100%{box-shadow:0 0 0 26px #ffe77a00,0 0 40px 18px #ffb30000}}
+.slot.placed{animation:placeIn .55s cubic-bezier(.2,1.5,.4,1),ring .7s ease-out}
+@keyframes placeIn{0%{transform:scale(.3);filter:brightness(2.2)}60%{transform:scale(1.12)}100%{transform:scale(1);filter:none}}
+@keyframes ring{0%{box-shadow:0 0 0 0 #fffc}100%{box-shadow:0 0 0 26px #fff0}}
+.clk{font:800 22px ui-monospace,Consolas,monospace;margin:6px 0 4px}
+.mbar{height:6px;border-radius:6px;background:#ffffff22;overflow:hidden}
+.mbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#00f5d4,#ffd34d)}
+#sc{margin:8px 0}#sc.flash{animation:flash .6s ease-out}
+@keyframes flash{0%{transform:scale(1.35);color:#ffd34d;text-shadow:0 0 18px #ffd34d}100%{transform:none}}
+#feed li{animation:feedIn .25s ease-out}
+@keyframes feedIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+.skip{margin:8px 0;padding:6px 14px;font-size:13px}
+.chip{background:#0a1018b0;color:#fff;border:2px solid #ffffff33;box-shadow:none;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;margin:2px}
+.chip:hover{border-color:#ffffff88}.chip.on{outline:0;border-color:#ffd34d;color:#ffd34d;background:#0a1018}
+.ctl{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;max-width:600px;margin:0 auto 8px}
+@media (prefers-reduced-motion:reduce){.pick,.pick.gold,.pick::after,.slot.placed,#feed li,#sc.flash{animation:none}}
+
+/* v5: match panels */
+.live{background:#0b1220d9;border:1px solid #ffffff26;border-radius:16px;padding:12px 14px 10px;margin:8px 0 12px;box-shadow:0 6px 20px #0008}
+.live .rd{font-size:12px;letter-spacing:2px;text-transform:uppercase;opacity:.75}
+.live #sc{margin:4px 0 8px;font-size:30px}
+#feed{display:flex;flex-direction:column;gap:6px;margin:0 0 12px}
+#feed li{margin:0;display:flex;align-items:center;gap:10px;text-align:left;background:#0b1220cc;border:1px solid #ffffff1f;border-left:4px solid #ffffff55;border-radius:10px;padding:8px 12px;font-size:14px;line-height:1.3}
+#feed li b{flex:none;min-width:38px;text-align:center;font:800 12px ui-monospace,Consolas,monospace;background:#ffffff1f;border-radius:6px;padding:3px 0}
+#feed li.goal{border-left-color:#ffd34d;background:linear-gradient(90deg,#ffd34d2e,#0b1220cc 70%);font-weight:700}
+#feed li.save{border-left-color:#00d4ff}
+#feed li.card{border-left-color:#ffe14d}
+#feed li.sub{border-left-color:#7dff6b;background:linear-gradient(90deg,#7dff6b26,#0b1220cc 70%)}
+#after{display:flex;flex-direction:column;gap:10px}
+#after[hidden]{display:none}
+.res{border-radius:14px;padding:14px;font-size:20px;font-weight:800;background:linear-gradient(135deg,#1c2740,#0b1220);border:1px solid #ffffff2e}
+.res.win{background:linear-gradient(135deg,#1f7a46,#0b2a1a);border-color:#4dff9a88}
+.res.loss{background:linear-gradient(135deg,#7a1f2b,#2a0b12);border-color:#ff4d6a88}
+.card2{background:#0b1220d9;border:1px solid #ffffff26;border-radius:14px;padding:6px 14px}
+.st{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;padding:8px 0;border-bottom:1px solid #ffffff14;font-variant-numeric:tabular-nums}
+.st:last-child{border-bottom:0}.st b{font-size:12px;letter-spacing:1px;text-transform:uppercase;opacity:.75}.st span:first-child{text-align:left}.st span:last-child{text-align:right}
+.xi{padding:10px 14px;font-size:13px;line-height:1.5}.xi small{display:block;opacity:.7;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;font-size:11px}
+
+/* v6: kits */
+.slot.kit,.slot.kit:not(.gold):not(.silver):not(.bronze){width:min(25%,116px);aspect-ratio:auto;border-radius:0;background:none;border:0;box-shadow:none;padding:0;color:#fff;display:flex;flex-direction:column;align-items:center;gap:0;font-weight:800;transition:transform .15s}
+.slot.kit:hover{transform:translateY(-4px) scale(1.06)}.slot.kit.on{outline:0;filter:drop-shadow(0 0 8px #ffd34d)}
+.slot.kit.placed{animation:placeIn .55s cubic-bezier(.2,1.5,.4,1)}
+.shirt{width:min(100%,84px);filter:drop-shadow(0 4px 5px #0009)}
+.slot.kit .rt{font-style:normal;margin-top:-12px;position:relative;background:#0a1018;color:#fff2c4;border:1.5px solid #ffffff66;border-radius:15px;padding:1px 9px;font-size:18px;line-height:1.25}
+.slot.kit em{font-style:normal;font-size:clamp(12px,3.1vw,16px);margin-top:3px;text-shadow:0 1px 4px #000,0 0 3px #000;line-height:1.1;overflow-wrap:anywhere}
+.slot.gold .rt{border-color:#ffc400;box-shadow:0 0 6px #ffc400aa}.slot.silver .rt{border-color:#3da9ff;box-shadow:0 0 6px #3da9ffaa}.slot.bronze .rt{border-color:#ff6f61;box-shadow:0 0 6px #ff6f61aa}
+
+.ovr{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;background:#0b1220cc;border:1px solid #ffffff2b;border-radius:18px;padding:10px 16px;margin:6px 0 12px;box-shadow:0 6px 18px #0007}
+.ob{display:flex;flex-direction:column;align-items:center;min-width:110px}.ob small{letter-spacing:2px;font-size:11px;opacity:.75}
+.ob b{font-size:46px;line-height:1;color:#fff}.ob b.gold{color:#ffc400}.ob b.silver{color:#3da9ff}.ob b.bronze{color:#ff6f61}.ob span{font-size:12px;opacity:.85}
+.ol{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;font-size:13px}.ol b{font-size:17px}.ol .cp{opacity:.8}
+.lbl{margin:4px 0;font-weight:700}.kits{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:8px}
+.kitpick{background:#0a1018b0;color:#fff;border-radius:16px;box-shadow:none;border:2px solid transparent;padding:6px 10px;display:flex;flex-direction:column;align-items:center;font-size:12px}
+.kitpick .shirt{width:56px}.kitpick.on{border-color:#ffd34d;background:#0a1018}
+
+.gauge{width:150px;height:150px}.gauge svg{width:100%;height:100%}
+.ovr{border-radius:28px}.ol .cp{flex-basis:100%;text-align:center;font-size:12px}
+.pick.fig,.pick.fig.gold,.pick.fig.silver,.pick.fig.bronze{aspect-ratio:auto;border-radius:20px;background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--q) 32%,transparent),transparent 72%);padding:8px 2px 6px;gap:2px;justify-content:flex-start;color:#fff;box-shadow:none}
+.pick.fig::after{border-radius:20px}.pick.fig .fig{width:68%;max-width:74px}.pick.fig b{color:var(--q);text-shadow:0 0 8px var(--q)}
+.pick.fig span{text-shadow:0 1px 3px #000}
+</style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="shc"><path d="M18 4L6 12L10 24L17 21V52H47V21L54 24L58 12L46 4Q32 12 18 4Z"/></clipPath></defs></svg><main><h1>Dream XI Draft</h1><div id="app"></div></main>
+<script>
+const db={
+GK:'Yashin 94,Buffon 92,Neuer 92,Casillas 91,Schmeichel 90,Courtois 89,Alisson 89,Zoff 90,Čech 88,Ederson 87,E. Martínez 86,Howard 82,Pickford 83,Turner 76,Karius 72,Almunia 74,Butterfingers Bob 48,Sieve McGee 42,Wrong-Way Walt 50,Flappy Hands Finn 55,Nap Time Ned 46,Tiny Tim Gloveless 40,Kahn 91,Banks 92,Shilton 88,van der Sar 89,Donnarumma 88,Oblak 89,ter Stegen 88,Lloris 86,Handanović 85,Navas 85,Seaman 86,Barthez 84,Valdés 85,De Gea 88,Maignan 86,Hart 82,Reina 83,Ceni 83,Kasper Schmeichel 82,Bono 82,Pope 78,Raya 83,Sommer 84,Szczęsny 84,Dida 84,Higuita 79,Chilavert 83,Dudek 82,Jorge Campos 80,Given 80,Friedel 78,Foster 76,Fabiański 80,Mignolet 77,Kepa 78,Areola 79,Trapp 80,Onana 82,Meret 80,Livakovic 80,Vicario 81,Ramsdale 80,Leno 80,Dean Henderson 78,Dropsy Dan 51,Gloveless Gus 45,Fumble Frank 53,Cardboard Carl 44,Puddle-Dive Pat 47,Spaghetti Arms Al 41,Waddling Wally 56,Late-Dive Lou 49,Sleepwalker Sue 46,Blind-Spot Bill 52,Paul Robinson 75,David James 76,Rob Green 72,Begović 75,Butland 74,Fraser Forster 75,Lee Grant 66,Pantilimon 70,Zieler 74,Heurelho Gomes 76,Mark Schwarzer 77,Stekelenburg 77,Kuszczak 66,Thomas Sørensen 76,Michael Vorm 74,Adrián 73,Willy Caballero 74,Claudio Bravo 78,Dúbravka 76,Alex McCarthy 72,Darren Randolph 72',
+DEF:'Maldini 95,Beckenbauer 96,Cafu 92,Roberto Carlos 91,Baresi 93,Ramos 91,Van Dijk 90,Puyol 89,Lahm 91,Cannavaro 90,Moore 90,Nesta 90,Marcelo 87,Dani Alves 89,Rúben Dias 88,Hakimi 86,Saliba 87,Alexander-Arnold 86,Chiellini 87,Maguire 80,Mustafi 76,Phil Jones 74,Luke Shaw 81,Tim Ream 77,Boumsong 70,Djimi Traoré 71,Own Goal Ollie 44,Slippery Sam 52,Lost Larry 47,Two Left Feet Theo 49,Offside-Trap Tony 58,Red Card Rex 61,Ankle Breaker Al 55,Backpass Barry 50,Snoozing Sid 43,Turnstile Terry 41,Thuram 89,Piqué 89,Zanetti 88,Zambrotta 86,Costacurta 85,Blanc 87,Desailly 88,Rio Ferdinand 89,Terry 89,Vidić 88,Stam 88,Ashley Cole 88,Carvajal 87,Jordi Alba 86,Robertson 86,Walker 86,Cancelo 86,Theo Hernández 86,Davies 84,Koulibaly 87,Thiago Silva 89,Gabriel 87,Pepe 88,Varane 89,Bonucci 87,Gentile 86,Lúcio 86,Gary Neville 84,Irwin 83,Ayala 85,Krol 87,Carlos Alberto 90,Djalma Santos 91,Nilton Santos 91,Scirea 92,Lizarazu 85,Rüdiger 87,De Ligt 85,Militão 87,Stones 86,Araújo 85,Carragher 85,Sol Campbell 84,Ledley King 82,Cahill 78,Cubarsí 84,Cucurella 80,Frimpong 83,Kimpembe 82,Kolo Touré 82,Kompany 87,Koscielny 84,Mertesacker 82,Phil Neville 78,Wes Brown 79,Jonny Evans 78,Danny Rose 78,Reece James 85,Chilwell 82,Kieran Tierney 80,Pavard 83,Hummels 88,Boateng 86,Süle 83,Schlotterbeck 82,Jonathan Tah 83,Koundé 85,Bastoni 86,Dimarco 84,Acerbi 82,Skriniar 84,Alaba 87,Ferland Mendy 82,Nacho 82,Azpilicueta 84,Marquinhos 88,Filipe Luís 84,Evra 85,Sagna 82,Clichy 80,Zabaleta 82,Tripping Tim 46,Clumsy Clive 50,Rugby-Tackle Rob 54,Foul-Mouth Fergus 48,Own-Goal Oscar 40,Sliding Sid 51,Sluggish Stan 45,Bumbling Boris 49,Marking-Nobody Mike 43,Dozing Dom 47,Offload Olly 52,Penalty Pete 56,Wall-Walker Will 42,Lunge Larry 53,Jagielka 78,Škrtel 77,Lescott 77,Michael Dawson 75,Matthew Upson 72,Ryan Shawcross 72,James Tomkins 72,Chris Smalling 78,Joël Matip 80,Lovren 78,Nathaniel Clyne 74,Ivanović 80,Bosingwa 77,Glen Johnson 78,Kolarov 79,Leighton Baines 80,Wayne Bridge 75,Ben Mee 72,Conor Coady 75,Tyrone Mings 76,Ezri Konsa 76,Lewis Dunk 77,Ben White 79,Joe Gomez 78,Tomori 79,Chalobah 76,Guéhi 79,Max Aarons 70,Wan-Bissaka 77,Matty Cash 74,Kyle Walker-Peters 72,Ryan Bertrand 75,Kolašinac 75,Monreal 77,Bellerín 78,Piszczek 79,Vertonghen 80,Alderweireld 80,Daley Blind 79,Craig Dawson 73',
+MID:'Zidane 96,Cruyff 97,Iniesta 93,Xavi 93,Modrić 92,De Bruyne 91,Pirlo 90,Ronaldinho 93,Kroos 90,Gerrard 89,Lampard 88,Kaká 90,Rodri 90,Bellingham 89,Pedri 88,Busquets 89,Kanté 88,Vitinha 88,McTominay 84,Fellaini 80,Henderson 82,Cleverley 74,Tom Huddlestone 75,Bebé 68,Djemba-Djemba 69,Kléberson 73,Sideways Steve 56,Huffpuff Hank 51,Wayward Wes 48,Dizzy Dave 45,Shinpad Shaun 53,Nutmegged Nate 46,Jogging Joe 59,Panic Pete 49,Misplaced Mo 54,Benchwarmer Ben 42,Platini 94,Bobby Charlton 93,Zico 93,Sócrates 90,Scholes 91,Keane 90,Vieira 90,Makélélé 86,Rijkaard 89,Matthäus 93,Gullit 92,Ballack 88,Schweinsteiger 88,Fernandinho 83,Casemiro 87,Frenkie de Jong 88,Valverde 88,Wirtz 88,Musiala 88,Ødegaard 88,Bruno Fernandes 88,Foden 88,Bernardo Silva 89,David Silva 89,Özil 88,Totti 91,Baggio 93,Rivera 90,Pogba 86,Rice 88,Mac Allister 86,Enzo Fernández 84,De Paul 84,Thiago 87,Riquelme 88,Nedvěd 90,Seedorf 88,Davids 88,Deco 88,Rui Costa 87,Figo 91,Beckham 89,Giggs 89,Kimmich 89,Gündoğan 86,James Rodríguez 85,Fàbregas 88,Essien 87,Yaya Touré 89,Khedira 85,Mascherano 87,Gattuso 85,Caicedo 83,Xhaka 84,Grealish 83,Mount 80,Mainoo 77,Gallagher 80,Pires 86,Ljungberg 82,Overmars 84,Verón 86,Redondo 87,Mauro Silva 82,Guardiola 90,Hagi 88,Brian Laudrup 85,Mata 85,Coutinho 85,Isco 86,Asensio 82,Verratti 87,Marchisio 84,Pjanić 84,Barella 87,Tonali 83,Locatelli 82,Jorginho 85,Kovačić 85,Brozović 85,Rakitić 86,Eriksen 86,Ramsey 83,Wilshere 82,Barkley 76,Lingard 77,Dele Alli 82,Carrick 84,Hargreaves 80,Parker 76,Gareth Barry 80,Milner 80,Wijnaldum 83,Fabinho 87,Cazorla 85,Koke 85,Gavi 85,Camavinga 84,Tchouaméni 85,Zubimendi 84,Szoboszlai 83,Maddison 82,Palmer 87,Passing-It-Back Pat 50,Cramp Craig 47,Lost-The-Ball Lenny 44,Water-Boy Walt 41,Tripwire Trev 52,Short-Pass Shane 55,Pie-Eater Pete 40,Slow-Mo Moe 46,Midfield Mess Max 49,Hospital Pass Hal 53,Wheezy Wilf 45,Shin-Kick Kev 51,Bobble Bart 48,Lazy Legs Lee 42,Lallana 78,Jonjo Shelvey 76,Lee Cattermole 68,Joey Barton 72,Jack Rodwell 70,Stewart Downing 76,Aaron Lennon 76,Shaun Wright-Phillips 76,Ashley Young 78,Joe Cole 79,Drinkwater 74,Nigel de Jong 79,Mikel Arteta 80,Mikel John Obi 78,Charlie Adam 74,Pienaar 77,Tim Cahill 78,Ravel Morrison 66,Harry Winks 76,Eric Dier 77,Kalvin Phillips 79,Ward-Prowse 78,Loftus-Cheek 77,Matić 80,Idrissa Gueye 79,Ndidi 79,Tom Davies 68,Højbjerg 80,Bissouma 78,Douglas Luiz 79,Doucouré 74,Paquetá 80',
+ATT:'Messi 99,Pelé 99,C. Ronaldo 98,Maradona 98,R9 Ronaldo 95,Mbappé 93,Henry 93,Haaland 92,Neymar 91,Salah 90,Lewandowski 91,Yamal 90,Kane 90,Eusébio 92,Puskás 94,Suárez 89,Son 87,Vinícius Jr 90,Pulisic 83,Giroud 84,Richarlison 81,Darwin Núñez 80,Weghorst 76,Bendtner 72,Heskey 75,Ali Dia 45,Skyball Sal 52,Airshot Andy 43,Tripover Tom 47,Wide-Right Ray 55,Post-Hitting Paul 60,Sunday League Stu 40,Shy Shooter Shay 50,Flop Fred 46,Zero-Goals Zach 41,Crossbar Carl 57,Van Basten 94,Gerd Müller 95,Fontaine 89,Di Stéfano 95,Best 93,Garrincha 94,Jairzinho 90,Rivaldo 92,Romário 94,Raúl 90,Bergkamp 91,Batistuta 91,Zlatan 91,Drogba 90,Eto’o 90,Shevchenko 91,Benzema 92,Agüero 90,Hazard 90,Robben 89,Ribéry 89,Bale 89,Mané 88,Griezmann 89,Lautaro 87,Osimhen 87,Leão 86,Kvaratskhelia 86,Saka 87,Rodrygo 86,Raphinha 86,Julián Álvarez 85,Dembélé 86,Rashford 83,Vardy 83,Owen 88,Rooney 91,Shearer 90,Lineker 87,Ian Wright 84,Sheringham 82,Paolo Rossi 88,Del Piero 91,Inzaghi 86,Vieri 87,Crespo 86,Torres 88,Villa 88,Forlán 86,Cavani 87,Falcao 86,Tevez 86,Di María 88,Gabriel Jesus 82,Toney 79,Calvert-Lewin 76,Mbeumo 80,Stoichkov 90,Rummenigge 91,Klinsmann 87,Völler 87,Cantona 91,Dalglish 90,Denis Law 91,Greaves 89,Kluivert 84,Van Nistelrooy 90,Van Persie 90,Huntelaar 84,Mertens 84,Insigne 84,Immobile 86,Higuaín 87,Dybala 87,Icardi 83,Mandžukić 85,Lukaku 86,Firmino 84,Sterling 84,Sané 86,Gnabry 84,Havertz 83,Timo Werner 80,Thomas Müller 87,Götze 83,Reus 85,Isak 85,Gyökeres 85,Watkins 82,Solanke 78,Kolo Muani 80,Nkunku 84,Anelka 84,Trezeguet 86,Morientes 83,Mijatović 85,Hugo Sánchez 88,Butragueño 87,Header-Less Hal 44,Offside Oscar 49,Stumble Stevie 51,One-Touch Tony 46,Wild-Swing Wes 53,Dive-Master Dan 56,Blunderbuss Bo 41,Missing Mike 42,Selfish Sully 58,Net-Shy Ned 47,Cold-Feet Cal 45,Toe-Poke Toby 54,Clean-Miss Cliff 40,Trap-Fail Trent 48,Andy Carroll 74,Peter Crouch 76,Defoe 79,Darren Bent 76,Carlton Cole 70,Kevin Davies 72,Jay Rodriguez 74,Danny Ings 77,Troy Deeney 72,Chris Wood 75,Callum Wilson 78,Nketiah 74,Martinelli 80,Zaha 78,Andros Townsend 72,Adama Traoré 73,Bowen 80,Harvey Barnes 76,Mason Greenwood 79,Martial 79,Memphis 80,Dwight Gayle 70,Yakubu 72,Altidore 68,Dempsey 78,Donovan 78,Benteke 76,Loïc Rémy 74,Batshuayi 74,Lacazette 80,Gervinho 72,Diego Costa 80,Llorente 78,Soldado 76,Negredo 77'};
+const SH='M18 4L6 12L10 24L17 21V52H47V21L54 24L58 12L46 4Q32 12 18 4Z';
+const hh=n=>[...n].reduce((h,c)=>(h*31+c.charCodeAt(0))%9973,7);
+const num=n=>hh(n)%99+1;
+const PT={stripes:'M17 4h4v48h-4zM25 4h4v48h-4zM33 4h4v48h-4zM41 4h4v48h-4z',hoops:'M17 12h30v6H17zM17 24h30v6H17zM17 36h30v6H17z',sash:'M17 8L29 8L47 36V52H35L17 22Z',halves:'M32 4H47V52H32Z'};
+const KP=[['Crimson','#d62839','#a31626','#ffffff','#ffffff'],['Sky','#ffffff','#4cc3ff','#4cc3ff','#4cc3ff'],['Emerald','#0b6e4f','#ffd166','#08523b','#ffd166'],['Midnight','#15171c','#8a2be2','#15171c','#ffffff'],['Royal','#1d4ed8','#ffffff','#1d4ed8','#fde047'],['Sunset','#f97316','#111827','#f97316','#111827'],['Mint','#e6fff5','#10b981','#10b981','#065f46'],['Violet','#6d28d9','#f5d0fe','#f5d0fe','#f5d0fe'],['Gold','#facc15','#111111','#111111','#111111'],['Maroon','#7f1d1d','#60a5fa','#60a5fa','#ffffff'],['Graphite','#374151','#f43f5e','#374151','#f43f5e'],['Teal','#0f766e','#ffffff','#0f766e','#ffffff']];
+const PN={stripes:'Stripes',hoops:'Hoops',sash:'Sash',halves:'Halves'};
+let KITS=[],fOffer=[],kitIdx=0;
+function newOffers(){fOffer=shuffle(Object.keys(F)).slice(0,3);form=fOffer[0];const ks=Object.keys(PT);KITS=shuffle(KP).slice(0,4).map(k=>{const pt=ks[Math.floor(Math.random()*ks.length)];return{n:k[0]+' '+PN[pt],a:k[1],b:k[2],sl:k[3],co:k[4],pt}});kitIdx=0}
+const QC={gold:'#ffc400',silver:'#3da9ff',bronze:'#ff6f61'};
+const SPEEDS=[['Slow',.4],['Normal',.65],['Fast',1]];let speedIdx=1;
+const speedBtns=()=>SPEEDS.map(([n],i)=>`<button class="chip ${i===speedIdx?'on':''}" onclick="setSpeed(${i})">${n}</button>`).join('');
+function setSpeed(i){speedIdx=i;const e=document.getElementById('spd');if(e)e.innerHTML=speedBtns()}
+const POSES=[
+'<circle cx="30" cy="10" r="7" fill="C" stroke="none"/><path d="M30 18V46M30 25L17 38M30 25L43 38M30 46L22 72M30 46L38 72"/>',
+'<circle cx="26" cy="10" r="7" fill="C" stroke="none"/><path d="M27 18L30 46M27 25L12 34M27 25L44 27M30 46L27 72M30 46L52 58"/>',
+'<circle cx="36" cy="10" r="7" fill="C" stroke="none"/><path d="M34 18L28 46M34 25L18 31M34 25L48 20M28 46L12 62L8 74M28 46L46 58L50 72"/>',
+'<circle cx="30" cy="12" r="7" fill="C" stroke="none"/><path d="M30 20V46M30 27L15 8M30 27L45 8M30 46L20 72M30 46L40 72"/>',
+'<circle cx="14" cy="28" r="7" fill="C" stroke="none"/><path d="M21 32L46 42M21 32L3 18M21 32L8 46M46 42L60 54M46 42L58 32"/>'];
+const figure=(p,gk)=>{const c=QC[rc(p.r)];return`<svg viewBox="0 0 64 80" class="fig" stroke="${c}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none" style="filter:drop-shadow(0 0 5px ${c})">${POSES[gk?4:hh(p.n)%4].replace(/"C"/g,'"'+c+'"')}</svg>`};
+const kitSvg=(k,no)=>`<svg viewBox="0 0 64 56" class="shirt"><g clip-path="url(#shc)"><path d="${SH}" fill="${k.a}"/><path d="${PT[k.pt]}" fill="${k.b}"/><path d="M18 4L6 12L10 24L17 21ZM46 4L58 12L54 24L47 21Z" fill="${k.sl}"/></g><path d="M23 4.5L32 14L41 4.5" fill="none" stroke="${k.co}" stroke-width="3.5" stroke-linejoin="round"/><path d="${SH}" fill="none" stroke="#0008" stroke-width="1.2" stroke-linejoin="round"/>${no?`<text x="32" y="38" text-anchor="middle" fill="#fff" font-size="13" font-weight="800" stroke="#000b" stroke-width="3" paint-order="stroke" font-family="Impact,Arial Narrow,sans-serif">${no}</text>`:''}</svg>`;
+function kit(p,label){if(!p)return`<svg viewBox="0 0 64 56" class="shirt"><path d="${SH}" fill="#0a1018aa" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-dasharray="4 3"/><text x="32" y="36" text-anchor="middle" fill="#fff" font-size="20" font-weight="800">+</text></svg><em>${label}</em>`;
+return kitSvg(KITS[kitIdx],p.no||num(p.n))+`<i class="rt">${p.r}</i><em>${p.n}</em>`}
+function setKit(i){kitIdx=i;draw()}
+const OVRL=o=>o>=90?'Legendary':o>=85?'World Class':o>=78?'Strong':o>=70?'Solid':o>=60?'Average':'Sunday League';
+const NUM=Object.fromEntries(`Messi:10,30,19;Pelé:10;C. Ronaldo:7,9,28,17;Maradona:10,9,8;R9 Ronaldo:9,10,99;Mbappé:10,7,29;Henry:14,12;Haaland:9,21;Neymar:10,11;Salah:11,15;Lewandowski:9;Yamal:19,27;Kane:9,10;Eusébio:10;Puskás:10,9;Suárez:9;Son:7;Vinícius Jr:7,25;Pulisic:10,22;Giroud:9,18;Richarlison:9,7;Darwin Núñez:9;Weghorst:9,19;Bendtner:52;Heskey:9;Van Basten:9;Gerd Müller:13,9;Fontaine:17;Di Stéfano:9;Best:7;Garrincha:7;Jairzinho:7;Rivaldo:10,11;Romário:11,9;Raúl:7;Bergkamp:10;Batistuta:9;Zlatan:10,9,11;Drogba:11;Eto’o:9;Shevchenko:7;Benzema:9,19;Agüero:10;Hazard:10,7;Robben:10,11;Ribéry:7;Bale:11,9;Mané:10,19;Griezmann:7,8,17;Lautaro:10,22;Osimhen:9;Leão:10,17;Kvaratskhelia:77,7;Saka:7;Rodrygo:11,21;Raphinha:11,10;Julián Álvarez:9,19;Dembélé:7,11,10;Rashford:10;Vardy:9;Owen:10;Rooney:10,9,8;Shearer:9;Lineker:10,9;Ian Wright:8;Sheringham:10;Paolo Rossi:20;Del Piero:10;Inzaghi:9;Vieri:32,9;Crespo:9,11;Torres:9,19,7;Villa:7;Forlán:7,10;Cavani:9,21;Falcao:9;Tevez:32,10,11;Di María:11,7,22;Gabriel Jesus:9;Toney:9,17;Calvert-Lewin:9;Mbeumo:19;Cantona:7;Dalglish:7;Denis Law:10;Greaves:8;Rummenigge:11;Klinsmann:18;Völler:9;Stoichkov:8;Kluivert:9;Van Nistelrooy:10;Van Persie:10,20;Huntelaar:9;Mertens:14;Insigne:24;Immobile:17;Higuaín:9,20;Dybala:21,10,9;Icardi:9,7;Mandžukić:17,9;Lukaku:9,10;Firmino:9,11;Sterling:7,10;Sané:19,10;Gnabry:7,10;Havertz:29,7;Timo Werner:11,9;Thomas Müller:25,13;Götze:19;Reus:11;Isak:14,9;Gyökeres:9;Watkins:11;Solanke:19,9;Kolo Muani:9;Nkunku:18,15;Anelka:39,9;Trezeguet:17,9;Morientes:9;Mijatović:7,10;Hugo Sánchez:9;Butragueño:7;Zidane:5,10;Cruyff:14;Iniesta:8,6;Xavi:6;Modrić:10;De Bruyne:17;Pirlo:21,10;Ronaldinho:10,11;Kroos:8;Gerrard:8,4;Lampard:8;Kaká:22,8;Rodri:16,14;Bellingham:5,22;Pedri:8,16;Busquets:5,16;Kanté:7,13;Vitinha:17,23;McTominay:39,8,13;Fellaini:27;Henderson:14;Cleverley:12,8;Tom Huddlestone:15;Bebé:30;Djemba-Djemba:17;Kléberson:16;Platini:10;Bobby Charlton:9;Zico:10;Sócrates:8;Scholes:18;Keane:16;Vieira:4;Makélélé:4;Rijkaard:4;Matthäus:10,8;Gullit:10;Ballack:13;Schweinsteiger:31,7;Fernandinho:25;Casemiro:18,5;Frenkie de Jong:21;Valverde:15,8;Wirtz:10,17;Musiala:42,10;Ødegaard:8;Bruno Fernandes:8,18;Foden:47,11;Bernardo Silva:20,10;David Silva:21,10;Özil:10,11;Totti:10;Baggio:10,18;Rivera:10;Pogba:6;Rice:41,4;Mac Allister:10,20;Enzo Fernández:8,5;De Paul:7;Thiago:6,8;Riquelme:10;Nedvěd:11,18;Seedorf:10;Davids:8,23;Deco:20,10;Rui Costa:10;Figo:7,10;Beckham:7,23,32;Giggs:11,10,9;Kimmich:6;Gündoğan:8,21;James Rodríguez:10,16;Fàbregas:4,10;Essien:5;Yaya Touré:42,24,19;Khedira:6;Mascherano:14,8;Gattuso:8;Caicedo:25,23;Xhaka:34,29;Grealish:10,7;Mount:19,7;Mainoo:37,39;Gallagher:23,4;Pires:7;Ljungberg:8;Overmars:11;Verón:11,23;Redondo:6,5;Mauro Silva:5;Guardiola:4;Hagi:10;Brian Laudrup:11;Mata:8,10;Coutinho:10,7;Isco:22,23,10;Asensio:11;Verratti:6,17;Marchisio:8;Pjanić:5,15;Barella:23,12;Tonali:8,20;Locatelli:5;Jorginho:5,21;Kovačić:8,17;Brozović:77,11;Rakitić:4,10;Eriksen:8,24,21;Ramsey:16,8;Wilshere:10,19;Barkley:8;Lingard:14;Dele Alli:20,17;Carrick:16;Hargreaves:18,17;Parker:4;Gareth Barry:18,4;Milner:7;Wijnaldum:5,8;Fabinho:3;Cazorla:19,8;Koke:6,8;Gavi:6;Camavinga:12,25;Tchouaméni:18,8;Zubimendi:4,18;Szoboszlai:8,17;Maddison:10,7;Palmer:20,10;Maldini:3;Beckenbauer:5;Cafu:2;Roberto Carlos:6,3;Baresi:6;Ramos:4,15;Van Dijk:4;Puyol:5;Lahm:21,16;Cannavaro:5,23,2;Moore:6;Nesta:13,2;Marcelo:12,6;Dani Alves:2,8,13;Rúben Dias:3;Hakimi:2,5;Saliba:2,12;Alexander-Arnold:66,12;Chiellini:3;Maguire:5;Mustafi:20;Phil Jones:4;Luke Shaw:23,3;Tim Ream:13;Thuram:15,6;Piqué:3;Zanetti:4;Zambrotta:19,2;Costacurta:5;Blanc:5,4;Desailly:8,6;Rio Ferdinand:5,6;Terry:26;Vidić:15;Stam:6,3;Ashley Cole:3;Carvajal:2;Jordi Alba:18;Robertson:26;Walker:2;Cancelo:27,2,7;Theo Hernández:19,22;Davies:19;Koulibaly:26,3;Thiago Silva:2,3,6;Gabriel:6;Pepe:3,5;Varane:5,19,4;Bonucci:19,15;Gentile:2;Lúcio:3,4;Gary Neville:2;Irwin:3;Ayala:2,5;Krol:2;Carlos Alberto:4;Djalma Santos:2;Nilton Santos:6;Scirea:6;Lizarazu:3,12;Rüdiger:2,22;De Ligt:4,3,5;Militão:3,14;Stones:5;Araújo:4;Carragher:23;Sol Campbell:5,23,2;Ledley King:26;Cahill:24;Cubarsí:2,5;Cucurella:3;Frimpong:30,12;Kimpembe:3;Kolo Touré:28;Kompany:4;Koscielny:6;Mertesacker:4;Phil Neville:3,2;Wes Brown:6;Jonny Evans:6,23;Danny Rose:3;Reece James:24,2;Chilwell:21,3;Kieran Tierney:3,12;Pavard:2,28,5;Hummels:5,15;Boateng:17;Süle:4;Schlotterbeck:4,5;Jonathan Tah:4;Koundé:23,5,6;Bastoni:95,23;Dimarco:32,14;Acerbi:15,23;Skriniar:37,6;Alaba:27,4,8;Ferland Mendy:23;Nacho:6;Azpilicueta:28,3;Marquinhos:5,4;Filipe Luís:16,3;Evra:3;Sagna:3,2;Clichy:22,3;Zabaleta:4,5;Yashin:1;Buffon:1;Neuer:1;Casillas:1;Schmeichel:1;Courtois:1,13;Alisson:1;Zoff:1;Čech:1,33;Ederson:31;E. Martínez:23,1;Howard:1;Pickford:1;Turner:1;Karius:1;Almunia:1,13;Kahn:1;Banks:1;Shilton:1;van der Sar:1,17;Donnarumma:99,1;Oblak:13;ter Stegen:1;Lloris:1;Handanović:1;Navas:1,13;Seaman:1;Barthez:16,1;Valdés:1;De Gea:1;Maignan:16;Hart:1;Reina:25,1;Ceni:1;Kasper Schmeichel:1;Bono:13,1;Pope:22,1;Raya:22,1;Sommer:1;Szczęsny:1,25;Dida:1;Higuita:1;Chilavert:1;Dudek:1;Jorge Campos:1,9;Given:1;Friedel:1;Foster:1;Fabiański:1,21;Mignolet:22;Kepa:1,13;Areola:1,23;Trapp:1;Onana:24,1;Meret:1;Livakovic:1,40;Vicario:1,13;Ramsdale:1,32;Leno:1,13;Dean Henderson:1,2`.split(';').map(x=>{const i=x.lastIndexOf(':');return[x.slice(0,i),x.slice(i+1).split(',').map(Number)]}));
+function assign(p){const used=new Set([...me,sub].filter(x=>x&&x!==p).map(x=>x.no));const c=[...(NUM[p.n]||[]),hh(p.n)%99+1];let n=c.find(x=>!used.has(x));if(!n){n=1;while(used.has(n))n++}p.no=n}
+const rc=r=>r>=90?'gold':r>=75?'silver':'bronze';
+const LINES='<div class="lines"><i class="half"></i><i class="cc"></i><i class="dot c"></i>'+['t','b'].map(k=>`<i class="box ${k}"></i><i class="six ${k}"></i><i class="dot ${k}"></i><i class="arc ${k}"></i>`).join('')+['tl','tr','bl','br'].map(k=>`<i class="corner ${k}"></i>`).join('')+'</div>';
+const F={'4-3-3':[3,3,4],'4-4-2':[2,4,4],'3-5-2':[2,5,3],'4-2-3-1':[1,5,4],'3-4-3':[3,4,3],'5-3-2':[2,3,5],'4-5-1':[1,5,4],'5-4-1':[1,4,5]};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let slots,rows,form='4-3-3',rolls;
+function setF(f){form=f;start(true)}
+const line=(t,k)=>avg(t.filter((p,i)=>slots[i]===k));
+function reroll(){rolls--;opts=deal(sel===11?'ATT':slots[sel]);draw()}
+let pool,me,cpu,sel,opts,app=document.getElementById('app');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let seen=new Set(),round,rival,sub,placed=null,timer,skipFn,raf;
+function pickSub(){if(sub||opts)return;sel=11;opts=deal('ATT');draw()}
+const ROUNDS=['Quarterfinal','Semifinal','Final'];
+function deal(k){let f=pool[k].filter(x=>!seen.has(x.n));if(f.length<30){pool[k].forEach(x=>seen.delete(x.n));f=pool[k]}
+const a=f[Math.floor(Math.random()*f.length)],o=[a],gz=()=>(Math.random()+Math.random()+Math.random()-1.5)*2;
+while(o.length<5){const t=a.r+gz()*13.5,c=f.filter(x=>!o.includes(x)).sort((x,y)=>Math.abs(x.r-t)-Math.abs(y.r-t)).slice(0,3);o.push(c[Math.floor(Math.random()*c.length)])}
+o.forEach(x=>seen.add(x.n));return shuffle(o)}
+function teamAt(T){const used=new Set([...me,sub].filter(Boolean).map(x=>x.n)),P={};for(const k in db)P[k]=db[k].split(',').map(x=>{const i=x.lastIndexOf(' ');return{n:x.slice(0,i),r:+x.slice(i+1)}});
+const pick=(k,t)=>{const c=P[k].filter(x=>!used.has(x.n)).sort((x,y)=>Math.abs(x.r-t)-Math.abs(y.r-t)).slice(0,4);return c[Math.floor(Math.random()*c.length)]};
+const team=slots.map(k=>{const c=pick(k,T+Math.round((Math.random()-.5)*8));used.add(c.n);return c});
+for(let it=0;it<500&&avg(team)!==T;it++){const i=Math.floor(Math.random()*11),d=Math.sign(T-avg(team)),old=team[i];used.delete(old.n);const c=pick(slots[i],old.r+d*(1+Math.floor(Math.random()*4)));if((c.r-old.r)*d>0){team[i]=c;used.add(c.n)}else used.add(old.n)}
+return team}
+function randomTeam(){const used=new Set([...me,sub].map(x=>x.n));return slots.map(k=>{const c=shuffle(db[k].split(',')).map(s=>{const i=s.lastIndexOf(' ');return{n:s.slice(0,i),r:+s.slice(i+1)}}).find(x=>!used.has(x.n));used.add(c.n);return c})}
+function start(keep){clearInterval(timer);cancelAnimationFrame(raf);if(!keep||!KITS.length)newOffers();pool={};for(const k in db)pool[k]=db[k].split(',').map(s=>{const i=s.lastIndexOf(' ');return{n:s.slice(0,i),r:+s.slice(i+1)}});const [x,y,z]=F[form];slots=[...Array(x).fill('ATT'),...Array(y).fill('MID'),...Array(z).fill('DEF'),'GK'];rows=[[0,x],[x,x+y],[x+y,10],[10,11]];rolls=3;round=0;sub=null;me=Array(11);cpu=Array(11);sel=null;opts=null;draw()}
+const avg=t=>Math.round(t.reduce((s,p)=>s+(p?p.r:0),0)/(t.filter(Boolean).length||1));
+function choose(i){if(me[i]||opts)return;sel=i;opts=deal(slots[i]);draw()}
+function take(j){if(sel===11){sub=opts[j];assign(sub);placed=11;pool.ATT=pool.ATT.filter(x=>x!==sub);sel=null;opts=null;return draw()}const k=slots[sel],p=opts[j];me[sel]=p;assign(p);placed=sel;pool[k]=pool[k].filter(x=>x!==p);
+sel=null;opts=null;draw()}
+function draw(){const n=me.filter(Boolean).length;
+const ov=avg(me),oq=n?QC[rc(ov)]:'#8892a0',C=2*Math.PI*50;let h=`<div class="ovr"><div class="gauge"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="#070b12" stroke="#ffffff22" stroke-width="9"/><circle cx="60" cy="60" r="50" fill="none" stroke="${oq}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C*(n?ov:0)/100} ${C}" transform="rotate(-90 60 60)" style="filter:drop-shadow(0 0 5px ${oq})"/><text x="60" y="42" text-anchor="middle" font-size="10" letter-spacing="2" fill="#fff" opacity=".8">TEAM OVR</text><text x="60" y="79" text-anchor="middle" font-size="40" font-weight="900" fill="#fff" stroke="#000" stroke-width="4" paint-order="stroke" font-family="Impact,Arial Narrow,sans-serif">${n?ov:'–'}</text><text x="60" y="96" text-anchor="middle" font-size="9" fill="${oq}" font-weight="700">${n?OVRL(ov):'0/11'}</text></svg></div><div class="ol"><span>ATT <b>${line(me,'ATT')||'–'}</b></span><span>MID <b>${line(me,'MID')||'–'}</b></span><span>DEF <b>${line(me,'DEF')||'–'}</b></span><span class="cp">${n}/11 picked</span></div></div>`;
+if(!n&&!opts&&!sub)h+='<p class="lbl">Pick your kit</p><div class="kits">'+KITS.map((k,i)=>`<button class="kitpick ${i===kitIdx?'on':''}" onclick="setKit(${i})">${kitSvg(k,10)}<span>${k.n}</span></button>`).join('')+'</div>';
+if(!n&&!opts)h+='<p>'+fOffer.map(f=>`<button class="chip ${f===form?'on':''}" onclick="setF('${f}')">${f}</button>`).join(' ')+'</p>';
+h+='<div class="pitch">'+LINES;
+for(const [a,b] of rows){h+='<div class="row">';for(let i=a;i<b;i++)h+=`<button class="slot kit ${me[i]?rc(me[i].r):''} ${placed===i?'placed':''} ${sel===i?'on':''}" onclick="choose(${i})">${kit(me[i],slots[i])}</button>`;h+='</div>'}
+h+=`</div><div class="bench"><span>Bench</span><button class="slot kit sub ${sub?rc(sub.r):''} ${placed===11?'placed':''} ${sel===11?'on':''}" onclick="pickSub()">${kit(sub,'⚡ Super sub')}</button></div>`;
+if(opts)h+='<h3>'+(sel===11?'Pick your super sub':'Pick one')+'</h3><div class="picks">'+opts.map((p,j)=>`<button class="pick fig ${rc(p.r)}" style="--d:${j*120}ms;--q:${QC[rc(p.r)]}" onclick="take(${j})">${figure(p,sel!==11&&slots[sel]==='GK')}<b>${p.r}</b><span>${p.n}</span></button>`).join('')+'</div>'+(rolls?`<button onclick="reroll()">Re-roll (${rolls} left)</button>`:'');
+else if(n<11)h+='<p>Tap an empty spot to draft.</p>';
+else if(!sub)h+='<p>Now tap the ⚡ circle to pick your super sub.</p>';
+else h+='<button class="big" onclick="match()">Start tournament</button>';
+app.innerHTML=h;placed=null}
+function match(){cpu=teamAt([75+Math.floor(Math.random()*6),81+Math.floor(Math.random()*9),90+Math.floor(Math.random()*5)][round]);let a=0,b=0,ev=[],evd=[],cur={};ev.push=function(t){Array.prototype.push.call(this,t);evd[this.length-1]={mine:cur.mine,s:cur.s}};const p=1/(1+Math.exp((avg(cpu)-avg(me))/3));
+const any=l=>l[Math.floor(Math.random()*l.length)];
+const who=(t,ks)=>any(t.filter((x,i)=>ks.includes(slots[i]))).n;
+let on=false,sa=0,sb=0,va=0,vb=0,tally={};
+for(let m=3;m<=90;m+=3+Math.floor(Math.random()*6)){if(!on&&m>=65){on=true;ev.push(`${m}' ⚡ Super sub ${sub.n} comes on!`)}
+const mine=Math.random()<p,t=mine?me:cpu,o=mine?cpu:me,sup=on&&mine&&Math.random()<.5,s=sup?sub.n:who(t,Math.random()<.7?['ATT']:['MID','DEF']),r=Math.random(),tag=mine?'You':'CPU';cur={mine,s};mine?sa++:sb++;
+if(r<(sup?.15+sub.r/300:.22)){mine?(a++,va++):(b++,vb++);tally[s]=(tally[s]||0)+1;ev.push(`${m}' ⚽ GOAL! ${s} ${any(['curls it into the corner','smashes it home','heads it in','chips the keeper','finishes a slick team move'])}, set up by ${any(t.filter((x,i)=>x.n!==s&&slots[i]!=='GK')).n} (${tag} ${a}–${b})`)}
+else if(r<.6){mine?va++:vb++;ev.push(`${m}' 🧤 ${o[10].n} saves from ${s}`)}
+else if(r<.85)ev.push(`${m}' ${any([s+' fires just wide',s+' hits the post',who(o,['DEF'])+' makes a huge tackle on '+s])}`);
+else ev.push(`${m}' 🟨 ${who(o,['DEF','MID'])} is booked for fouling ${s}`)}
+const top=Object.entries(tally).sort((x,y)=>y[1]-x[1])[0],motm=top?top[0]:me[10].n;
+const poss=Math.round(p*40+30);
+let won=a>b,end=won?'You win!':'CPU wins.';
+if(a===b){won=Math.random()<p;end=(won?'You win':'CPU wins')+' on penalties.'}
+const champ=won&&round===2;end=champ?'🏆 CHAMPIONS! '+end:won?end+' You advance.':end+' You are knocked out.';
+const title=ROUNDS[round],next=won&&!champ;if(next)round++;
+const st=(l,x,y)=>`<div class="st"><span>${x}</span><b>${l}</b><span>${y}</span></div>`;
+const after=`<div class="res ${won?'win':'loss'}">${end}</div><div class="card2">${st('Possession',poss+'%',(100-poss)+'%')}${st('Shots',sa,sb)}${st('On target',va,vb)}${st('Player of the match','⭐ '+motm,'')}</div><div class="card2 xi"><small>CPU XI</small>${cpu.map(x=>x.n).join(' · ')}</div><button class="big" onclick="${next?'match()':'start()'}">${next?'Play the '+ROUNDS[round].toLowerCase():'Draft again'}</button>`;
+clearInterval(timer);cancelAnimationFrame(raf);
+app.innerHTML=`<div class="ctl" id="ctl"><div id="spd">${speedBtns()}</div><button class="chip" id="skip" onclick="skipFn()">Skip ⏩</button></div><div class="live"><div class="rd">${title} · You ${avg(me)} vs CPU ${avg(cpu)}</div><h2 id="sc">You 0 – 0 CPU</h2><div class="mbar"><i id="mb"></i></div><div class="clk" id="clk">0'</div></div><canvas id="fld"></canvas><ul id="feed"></ul><div id="after" hidden>${after}</div>`;
+const g=id=>document.getElementById(id),feed=g('feed'),sc=g('sc'),clk=g('clk'),mb=g('mb');let n=0,min=0,pause=0,fin=false,pend=null;
+const add=e=>{const li=document.createElement('li'),k=e.indexOf("' "),bt=document.createElement('b'),tx=document.createElement('span');bt.textContent=e.slice(0,k+1);tx.textContent=e.slice(k+2);li.append(bt,tx);li.className=e.includes('⚽')?'goal':e.includes('🧤')?'save':e.includes('🟨')?'card':e.includes('⚡')?'sub':'';feed.appendChild(li);const m=/\((?:You|CPU) (\d+)–(\d+)\)/.exec(e);if(m&&e.includes('GOAL')){sc.textContent=`You ${m[1]} – ${m[2]} CPU`;sc.classList.remove('flash');void sc.offsetWidth;sc.classList.add('flash');pause=8}};
+skipFn=()=>{cancelAnimationFrame(raf);fin=true;if(pend){add(pend);pend=null}while(n<ev.length)add(ev[n++]);sc.textContent=`You ${a} – ${b} CPU`;clk.textContent='FT';mb.style.width='100%';g('ctl').remove();render();const af=g('after');af.hidden=false;af.classList.add('arrive')};
+const cv=g('fld'),cx=cv.getContext('2d'),W=600,H=360,dp=Math.min(2,typeof devicePixelRatio==='number'?devicePixelRatio:1);
+cv.width=W*dp;cv.height=H*dp;cv.style.cssText='width:100%;max-width:600px;display:block;margin:0 auto 12px;border-radius:14px;box-shadow:0 6px 18px #0008';
+const [fx,fy,fz]=F[form],X0=26,Y0=14,FW=548,FH=332,PX=x=>X0+x*FW,PY=y=>Y0+y*FH,MPS=90/9000;
+const lay=fl=>{const P=[];[[.66,fx],[.47,fy],[.25,fz]].forEach(([c,k],li)=>{for(let i=0;i<k;i++)P.push({hx:fl?1-c:c,hy:(i+1)/(k+1),line:2-li})});P.push({hx:fl?.95:.05,hy:.5,line:-1});return P.map(q=>({...q,x:q.hx,y:q.hy,ph:Math.random()*6.28}))};
+const T={me:lay(false),cpu:lay(true)},dir={me:1,cpu:-1},MK=KITS[kitIdx],OK=shuffle(KP).find(k=>k[1]!==MK.a),CL={me:MK,cpu:{a:OK[1],b:OK[2]}};
+let ball={x:.5,y:.5},own={t:'me',i:0},mv=null,script=null,label='',flash=0,ft='',card=null,nextPass=600,last=0,tt=0,rush=0;
+T.me[0].x=.5;T.me[0].y=.5;
+const flyTo=(get,dur,done)=>{mv={fx:ball.x,fy:ball.y,get,t:0,dur,done};own=null};
+const passTo=(t,i,dur,cb)=>flyTo(()=>T[t][i],dur,()=>{own={t,i};cb&&cb()});
+const pickIdx=t=>{const l=T[t].map((q,i)=>({i,w:i===10?.15:1+(t==='me'?q.x:1-q.x)*2}));let r=Math.random()*l.reduce((s,o)=>s+o.w,0);for(const o of l){r-=o.w;if(r<=0)return o.i}return 0};
+const nearest=t=>{let b=0,d=9;T[t].forEach((q,i)=>{if(i===10)return;const e=Math.hypot(q.x-ball.x,q.y-ball.y);if(e<d){d=e;b=i}});return b};
+function startScript(e,d){const k=e.includes('⚽')?'goal':e.includes('🧤')?'save':e.includes('🟨')?'card':e.includes('⚡')?'sub':'miss';if(k==='sub'||!d)return;
+const at=d.mine?'me':'cpu',df=d.mine?'cpu':'me',arr=d.mine?me:cpu,gx=at==='me'?1.015:-.015;let si=arr.findIndex(x=>x.n===d.s);if(si<0||si===10)si=Math.floor(Math.random()*fx);
+if(k==='card'){card={x:ball.x,y:ball.y,t:800};script={wait:800};return}
+script={};
+const back=ms=>{script={wait:ms,after:()=>{nextPass=350}}};
+passTo(at,si,320,()=>{
+if(k==='goal')flyTo(()=>({x:gx,y:.5+(Math.random()-.5)*.14}),300,()=>{add(e);pend=null;flash=1100;ft="GOAL!";script={wait:1100,after:()=>{rush=1800;T[df][0].ko=true;passTo(df,0,700,()=>{nextPass=800})}}});
+else if(k==='save')flyTo(()=>T[df][10],300,()=>{own={t:df,i:10};flash=600;ft="SAVE!";back(600)});
+else flyTo(()=>({x:gx+(at==='me'?.05:-.05),y:.5+(Math.random()-.5)*.55}),300,()=>{flash=500;ft="WIDE!";script={wait:500,after:()=>passTo(df,10,450,()=>{nextPass=350})}})});
+if(k==='goal')pend=e}
+function step(dt){dt*=SPEEDS[speedIdx][1];tt+=dt;rush-=dt*1000;
+if(!script){min=Math.min(90,min+dt*1000*MPS);clk.textContent=Math.floor(min)+"'";mb.style.width=min/90*100+'%';
+while(n<ev.length&&!script&&parseInt(ev[n])<=min){const e=ev[n],d=evd[n++];if(!e.includes('⚽'))add(e);startScript(e,d)}}
+else if(script.wait!=null){script.wait-=dt*1000;if(script.wait<=0){const f=script.after;script=null;f&&f()}}
+if(flash>0)flash-=dt*1000;if(card){card.t-=dt*1000;if(card.t<=0)card=null}
+if(mv){mv.t+=dt*1000;const k=Math.min(1,mv.t/mv.dur),tg=mv.get();ball.x=mv.fx+(tg.x-mv.fx)*k;ball.y=mv.fy+(tg.y-mv.fy)*k;if(k>=1){const d=mv.done;mv=null;d&&d()}}
+else if(own){const q=T[own.t][own.i];ball.x=q.x+dir[own.t]*.013;ball.y=q.y+.008}
+if(!script&&!mv&&own){nextPass-=dt*1000;if(nextPass<=0){const t=own.t;T[t][own.i].ko=false;const o=t==='me'?'cpu':'me',pf=t==='me'?1-p:p;if(Math.random()<.45*pf)passTo(o,nearest(o),260);else{let i;do{i=pickIdx(t)}while(i===own.i);passTo(t,i,280+Math.random()*260)}nextPass=450+Math.random()*550}}
+for(const t of['me','cpu']){const a=dir[t],has=own&&own.t===t;T[t].forEach((q,i)=>{let gx,gy;
+if(q.line===-1){gx=q.hx;gy=.5+(ball.y-.5)*.3}else{gx=q.hx+(ball.x-.5)*.28+(has?a*.07*(q.line>=1?1:.4):-a*.03*(q.line>=1?1:0));gy=q.hy+(ball.y-q.hy)*.14;gx+=Math.sin(tt*.9+q.ph)*.012;gy+=Math.cos(tt*.7+q.ph*1.3)*.015;if(has&&own.i===i)gx+=a*.03}
+if(q.ko){gx=.5;gy=.5}
+const k=Math.min(1,dt*(rush>0?7:3.2));q.x+=(Math.max(.02,Math.min(.98,gx))-q.x)*k;q.y+=(Math.max(.03,Math.min(.97,gy))-q.y)*k})}
+if(min>=90&&!script&&n>=ev.length){skipFn();return true}}
+function render(){const c=cx;c.setTransform(dp,0,0,dp,0,0);c.fillStyle='#1b6b38';c.fillRect(0,0,W,H);
+for(let i=0;i<12;i++){c.fillStyle=i%2?'#1f7a3f':'#238a46';c.fillRect(X0+i*FW/12,Y0,FW/12,FH)}
+c.strokeStyle='#ffffffcc';c.lineWidth=2;c.strokeRect(X0,Y0,FW,FH);c.beginPath();c.moveTo(PX(.5),Y0);c.lineTo(PX(.5),Y0+FH);c.stroke();c.beginPath();c.arc(PX(.5),PY(.5),FH*.135,0,7);c.stroke();
+for(const sd of[0,1]){c.strokeRect(sd?PX(1-.157):X0,PY(.2),FW*.157,FH*.6);c.strokeRect(sd?PX(1-.052):X0,PY(.365),FW*.052,FH*.27);c.strokeRect(sd?X0+FW:X0-9,PY(.446),9,FH*.108)}
+for(const t of['me','cpu']){const k=CL[t],arr=t==='me'?me:cpu;T[t].forEach((q,i)=>{const x=PX(q.x),y=PY(q.y);
+c.fillStyle='#0003';c.beginPath();c.ellipse(x,y+7,8,3,0,0,7);c.fill();
+c.beginPath();c.arc(x,y,9,0,7);c.fillStyle=i===10?(t==='me'?'#ffd23f':'#ff7bd0'):k.a;c.fill();c.lineWidth=2.5;c.strokeStyle=i===10?'#222':(k.b===k.a?'#fff':k.b);c.stroke();
+const no=String((t==='me'&&arr[i]&&arr[i].no)||num(arr[i]?arr[i].n:'x'));c.font='bold 9px system-ui';c.textAlign='center';c.textBaseline='middle';c.lineWidth=3;c.strokeStyle='#000b';c.strokeText(no,x,y+.5);c.fillStyle='#fff';c.fillText(no,x,y+.5);
+if(own&&own.t===t&&own.i===i){c.beginPath();c.arc(x,y,13,0,7);c.strokeStyle='#fff';c.lineWidth=2;c.stroke()}})}
+const bx=PX(ball.x),by=PY(ball.y);
+c.beginPath();c.arc(bx,by,5,0,7);c.fillStyle='#fff';c.fill();c.lineWidth=1.5;c.strokeStyle='#111';c.stroke();
+if(card){c.fillStyle='#ffd34d';c.fillRect(PX(card.x)-6,PY(card.y)-36,12,17)}
+if(flash>0){c.globalAlpha=Math.min(1,flash/300);c.font='900 '+(ft==='GOAL!'?64:44)+'px Impact,system-ui,sans-serif';c.textAlign='center';c.lineWidth=7;c.strokeStyle='#000';c.strokeText(ft,W/2,H/2);c.fillStyle=ft==='GOAL!'?'#ffd34d':ft==='SAVE!'?'#7dff6b':'#fff';c.fillText(ft,W/2,H/2);c.globalAlpha=1}}
+function loop(ts){if(fin)return;const dt=last?Math.min(.05,(ts-last)/1000):.016;last=ts;step(dt);render();if(!fin)raf=requestAnimationFrame(loop)}
+if(reduce)skipFn();else{render();raf=requestAnimationFrame(loop)}}
+start();
+</script></body></html>
